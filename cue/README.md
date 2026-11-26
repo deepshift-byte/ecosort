@@ -50,6 +50,17 @@ Keys can also come from environment variables: `DEEPGRAM_API_KEY`, `GEMINI_API_K
 
 Other options: `PORT`, `HOST` (default `127.0.0.1`; set `0.0.0.0` to use it from your phone on the same Wi-Fi, though microphones need HTTPS or localhost), `CUE_DATA_DIR`, and `CUE_FAKE_LLM=1`, a demo mode with no AI calls.
 
+## Check question detection with your own key
+
+`eval/cases.js` holds 40 labelled meeting lines: 20 real questions (including implicit ones and follow-ups) and 20 that must be ignored (tech checks, small talk, tag questions, requests, statements, repeats). Run them against the model you configured:
+
+```bash
+GEMINI_API_KEY=your-key npm run eval
+DETECT_MODEL=gemini-flash-latest GEMINI_API_KEY=your-key npm run eval   # compare another model
+```
+
+It prints accuracy, median and p90 latency, and every case it got wrong with the model's reasoning. Add your own lines from real calls to `eval/cases.js`, then adjust `lib/prompts.js` until the score is where you want it.
+
 ## Tests
 
 ```bash

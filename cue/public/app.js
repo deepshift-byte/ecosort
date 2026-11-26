@@ -17,7 +17,11 @@ const state = { config: null, docs: [], sessions: [], session: null, listening: 
 
 // ---------- toast & banner
 let toastTimer;
+const shown = new Map();
 function toast(msg, ms = 4000) {
+  // Don't repeat the same message every few seconds while listening.
+  if (Date.now() - (shown.get(msg) || 0) < 30000) return;
+  shown.set(msg, Date.now());
   const t = $('#toast');
   t.textContent = msg;
   t.hidden = false;
