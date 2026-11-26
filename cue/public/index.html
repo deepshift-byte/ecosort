@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cue · Live answers</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%235b5bf7'/><path d='M11 13a5 5 0 1 1 7 4.6V20h-3v-4h1.5a2 2 0 1 0-2.5-3Z M14.5 22h3v3h-3z' fill='white'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">?</span> Cue</div>
+    <input id="sessionName" class="session-name" placeholder="Untitled session" aria-label="Session name" />
+    <div class="spacer"></div>
+    <span id="status" class="status idle"><i></i><span>Idle</span></span>
+    <label class="toggle" title="Also capture audio from a meeting tab (Zoom web, Meet, Teams) so Cue hears the other people">
+      <input type="checkbox" id="tabAudio" /> <span>Meeting audio</span>
+    </label>
+    <button id="listenBtn" class="btn primary"><span class="mic"></span><span class="label">Start listening</span></button>
+    <button id="settingsBtn" class="btn icon" title="Settings" aria-label="Settings">⚙</button>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="layout">
+    <aside class="side">
+      <section>
+        <div class="sec-head"><h2>Documents</h2><span id="docCount" class="muted"></span></div>
+        <label id="drop" class="drop">
+          <input id="fileInput" type="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.html,.htm,.json" hidden />
+          <strong>Drop files or click to upload</strong>
+          <span class="muted">PDF, DOCX, TXT, MD, CSV, HTML</span>
+        </label>
+        <details class="paste">
+          <summary>Paste text instead</summary>
+          <input id="pasteTitle" placeholder="Title" />
+          <textarea id="pasteText" rows="4" placeholder="Paste notes, FAQs, a script…"></textarea>
+          <button id="pasteBtn" class="btn small">Add</button>
+        </details>
+        <ul id="docList" class="list"></ul>
+        <p class="hint muted">Ticked documents are used for this session.</p>
+      </section>
+      <section>
+        <div class="sec-head"><h2>Sessions</h2><button id="newSession" class="btn small">+ New</button></div>
+        <ul id="sessionList" class="list"></ul>
+      </section>
+    </aside>
+
+    <section class="pane transcript-pane">
+      <div class="pane-head"><h2>Live transcript</h2><span id="sttLabel" class="muted"></span></div>
+      <div id="transcript" class="transcript">
+        <div class="empty">Press <b>Start listening</b>. Everything said appears here, and questions are highlighted.</div>
+      </div>
+      <div id="interim" class="interim"></div>
+    </section>
+
+    <section class="pane answers-pane">
+      <div class="pane-head"><h2>Answers</h2><span id="answerMeta" class="muted"></span></div>
+      <div id="answers" class="answers">
+        <div class="empty">When someone asks a question, the answer from your documents appears here in a second or two.</div>
+      </div>
+      <form id="askForm" class="ask">
+        <input id="askInput" placeholder="Type a question to answer it now…" autocomplete="off" />
+        <button class="btn primary" type="submit">Ask</button>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" id="settingsForm">
+      <h2>Settings</h2>
+      <p class="muted">Keys are stored only on this computer, in <code>cue/data/config.json</code>.</p>
+
+      <fieldset>
+        <legend>Speech-to-text (dictation)</legend>
+        <div class="seg">
+          <label><input type="radio" name="sttProvider" value="deepgram" /> Deepgram (best, fastest)</label>
+          <label><input type="radio" name="sttProvider" value="browser" /> Browser (free, Chrome only, mic only)</label>
+        </div>
+        <label>Deepgram API key <input name="deepgramKey" type="password" placeholder="Get one free at console.deepgram.com" autocomplete="off" /></label>
+        <div class="row">
+          <label>Model <input name="deepgramModel" placeholder="nova-3" /></label>
+          <label>Language <input name="language" placeholder="en, multi, fr, es…" /></label>
+        </div>
+        <label>Key terms <input name="keyterms" placeholder="Product names, jargon, people (comma separated)" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>AI model</legend>
+        <div class="seg">
+          <label><input type="radio" name="provider" value="gemini" /> Google Gemini</label>
+          <label><input type="radio" name="provider" value="openai" /> OpenAI-compatible (Groq, OpenAI, OpenRouter…)</label>
+        </div>
+        <div data-for="gemini">
+          <label>Gemini API key <input name="geminiKey" type="password" placeholder="From aistudio.google.com/apikey" autocomplete="off" /></label>
+          <div class="row">
+            <label>Answer model <input name="geminiModel" placeholder="gemini-flash-latest" /></label>
+            <label>Detection model <input name="geminiDetectModel" placeholder="gemini-flash-lite-latest" /></label>
+          </div>
+        </div>
+        <div data-for="openai">
+          <label>Base URL
+            <input name="openaiBaseUrl" list="baseUrls" placeholder="https://api.groq.com/openai/v1" />
+            <datalist id="baseUrls">
+              <option value="https://api.groq.com/openai/v1">Groq</option>
+              <option value="https://api.openai.com/v1">OpenAI</option>
+              <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+              <option value="https://api.cerebras.ai/v1">Cerebras</option>
+              <option value="https://api.together.xyz/v1">Together</option>
+            </datalist>
+          </label>
+          <label>API key <input name="openaiKey" type="password" autocomplete="off" /></label>
+          <div class="row">
+            <label>Answer model <input name="openaiModel" placeholder="llama-3.3-70b-versatile" /></label>
+            <label>Detection model <input name="openaiDetectModel" placeholder="llama-3.1-8b-instant" /></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Answers</legend>
+        <label>About you and how to answer
+          <textarea name="persona" rows="3" placeholder="e.g. I'm the sales engineer for Acme. Answer as talking points I can say to a customer."></textarea>
+        </label>
+        <div class="row">
+          <label>Length
+            <select name="answerStyle"><option value="concise">Short</option><option value="detailed">Detailed</option></select>
+          </label>
+          <label>Question sensitivity
+            <select name="minConfidence">
+              <option value="0.45">High (catch more)</option>
+              <option value="0.6">Balanced</option>
+              <option value="0.75">Strict (fewer false alarms)</option>
+            </select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="allowGeneral" /> Use general knowledge when the documents don't cover it (clearly labelled)</label>
+      </fieldset>
+
+      <div class="actions">
+        <button value="cancel" class="btn">Cancel</button>
+        <button id="saveSettings" value="save" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
